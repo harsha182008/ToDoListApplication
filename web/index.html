@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow — Trello-Style To-Do Board</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-board-bg="trello-blue">
+
+    <!-- AUTHENTICATION VIEW -->
+    <section id="auth-view" class="auth-shell" hidden>
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="logo-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="3" y="3" width="8" height="15" rx="2"/>
+                        <rect x="13" y="3" width="8" height="10" rx="2"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>TaskFlow</h1>
+                    <p>Your Trello-style Java To-Do Workspace</p>
+                </div>
+            </div>
+
+            <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+                <button type="button" id="tab-signin" class="auth-tab active" role="tab" aria-selected="true">Sign In</button>
+                <button type="button" id="tab-signup" class="auth-tab" role="tab" aria-selected="false">Sign Up</button>
+            </div>
+
+            <div id="auth-error" class="auth-alert" role="alert" hidden></div>
+
+            <form id="auth-form" class="auth-form" autocomplete="on">
+                <div class="field">
+                    <label for="auth-username">Username</label>
+                    <input
+                        id="auth-username"
+                        name="username"
+                        type="text"
+                        placeholder="e.g. harsh_01"
+                        minlength="3"
+                        maxlength="24"
+                        required
+                    >
+                </div>
+
+                <div class="field" id="display-name-field" hidden>
+                    <label for="auth-displayname">Display Name</label>
+                    <input
+                        id="auth-displayname"
+                        name="displayName"
+                        type="text"
+                        placeholder="e.g. Harshavardhan"
+                        maxlength="36"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="auth-password">Password</label>
+                    <input
+                        id="auth-password"
+                        name="password"
+                        type="password"
+                        placeholder="At least 4 characters"
+                        minlength="4"
+                        required
+                    >
+                </div>
+
+                <button type="submit" id="auth-submit-btn" class="btn-auth">Sign In to Board</button>
+            </form>
+
+            <p class="auth-hint" id="auth-hint">
+                New here? Switch to <strong>Sign Up</strong> to create your personal board.
+            </p>
+        </div>
+    </section>
+
+    <!-- TRELLO BOARD WORKSPACE VIEW -->
+    <div id="board-view" class="workspace" hidden>
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="topbar-brand">
+                    <div class="logo-mark small" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="3" y="3" width="8" height="15" rx="2"/>
+                            <rect x="13" y="3" width="8" height="10" rx="2"/>
+                        </svg>
+                    </div>
+                    <span class="brand-name">TaskFlow</span>
+                </div>
+
+                <div class="divider-v" aria-hidden="true"></div>
+
+                <div class="board-title-wrap">
+                    <h2 id="board-title">My To-Do Board</h2>
+                </div>
+
+                <div class="filter-pills" role="group" aria-label="View filter">
+                    <button type="button" class="pill-btn active" data-view-filter="all">All Lists</button>
+                    <button type="button" class="pill-btn" data-view-filter="pending">Pending Only</button>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input id="search-input" type="search" placeholder="Filter cards..." aria-label="Filter cards">
+                </div>
+
+                <div class="progress-chip" title="Completed tasks">
+                    <span id="progress-text">0 / 0 Done</span>
+                    <div class="mini-track">
+                        <div class="mini-fill" id="progress-bar"></div>
+                    </div>
+                </div>
+
+                <div class="bg-picker" aria-label="Board theme">
+                    <button type="button" class="swatch swatch-blue active" data-bg="trello-blue" title="Trello Blue"></button>
+                    <button type="button" class="swatch swatch-teal" data-bg="ocean-teal" title="Ocean Teal"></button>
+                    <button type="button" class="swatch swatch-violet" data-bg="sunset-violet" title="Sunset Violet"></button>
+                    <button type="button" class="swatch swatch-dark" data-bg="dark-slate" title="Dark Slate"></button>
+                </div>
+
+                <div class="user-menu">
+                    <div class="avatar" id="user-avatar" aria-hidden="true">U</div>
+                    <div class="user-meta">
+                        <span class="user-name" id="user-display-name">User</span>
+                        <span class="user-handle" id="user-username">@user</span>
+                    </div>
+                    <button type="button" id="logout-btn" class="btn-logout">Log Out</button>
+                </div>
+            </div>
+        </header>
+
+        <section class="quick-bar">
+            <form id="quick-add-form" class="quick-add-form" autocomplete="off">
+                <input
+                    id="quick-task-input"
+                    type="text"
+                    placeholder="Quick add a task to To Do..."
+                    maxlength="200"
+                    required
+                >
+                <select id="quick-label-select" aria-label="Card label">
+                    <option value="General">General</option>
+                    <option value="Work">Work</option>
+                    <option value="Study">Study</option>
+                    <option value="Urgent">Urgent</option>
+                </select>
+                <button type="submit" class="btn-quick-add">+ Add Card</button>
+            </form>
+        </section>
+
+        <main class="board-canvas" aria-label="Kanban Board">
+            <!-- COLUMN: TO DO -->
+            <section class="board-column" data-status="todo">
+                <header class="column-header">
+                    <div class="column-title">
+                        <span class="col-dot dot-todo"></span>
+                        <h3>To Do</h3>
+                    </div>
+                    <span class="col-count" id="count-todo">0</span>
+                </header>
+
+                <div class="card-stack" id="col-todo" data-drop-status="todo"></div>
+
+                <div class="column-composer" id="composer-todo" hidden>
+                    <textarea id="input-todo" rows="2" maxlength="200" placeholder="Enter a title for this card..."></textarea>
+                    <div class="composer-controls">
+                        <select id="label-todo" aria-label="Label for To Do card">
+                            <option value="General">General</option>
+                            <option value="Work">Work</option>
+                            <option value="Study">Study</option>
+                            <option value="Urgent">Urgent</option>
+                        </select>
+                        <div class="composer-actions">
+                            <button type="button" class="btn-add-card" data-submit-col="todo">Add card</button>
+                            <button type="button" class="btn-cancel-card" data-cancel-col="todo" aria-label="Cancel">&times;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="add-card-trigger" data-open-col="todo">+ Add a card</button>
+            </section>
+
+            <!-- COLUMN: IN PROGRESS -->
+            <section class="board-column" data-status="in_progress">
+                <header class="column-header">
+                    <div class="column-title">
+                        <span class="col-dot dot-progress"></span>
+                        <h3>In Progress</h3>
+                    </div>
+                    <span class="col-count" id="count-in_progress">0</span>
+                </header>
+
+                <div class="card-stack" id="col-in_progress" data-drop-status="in_progress"></div>
+
+                <div class="column-composer" id="composer-in_progress" hidden>
+                    <textarea id="input-in_progress" rows="2" maxlength="200" placeholder="Enter a title for this card..."></textarea>
+                    <div class="composer-controls">
+                        <select id="label-in_progress" aria-label="Label for In Progress card">
+                            <option value="General">General</option>
+                            <option value="Work">Work</option>
+                            <option value="Study">Study</option>
+                            <option value="Urgent">Urgent</option>
+                        </select>
+                        <div class="composer-actions">
+                            <button type="button" class="btn-add-card" data-submit-col="in_progress">Add card</button>
+                            <button type="button" class="btn-cancel-card" data-cancel-col="in_progress" aria-label="Cancel">&times;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="add-card-trigger" data-open-col="in_progress">+ Add a card</button>
+            </section>
+
+            <!-- COLUMN: DONE -->
+            <section class="board-column" id="column-done" data-status="done">
+                <header class="column-header">
+                    <div class="column-title">
+                        <span class="col-dot dot-done"></span>
+                        <h3>Done</h3>
+                    </div>
+                    <span class="col-count" id="count-done">0</span>
+                </header>
+
+                <div class="card-stack" id="col-done" data-drop-status="done"></div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+out/
+data/
+tasks.txt
+*.class
+*.jar
+.DS_Store
